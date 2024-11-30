@@ -7,5 +7,5 @@ The frontend and the backend of this app is stored the same repo (this one). Thi
 What is covered in this documentation?
 
 ## Index of contents
-1. [Backend]()
+1. [Backend](Backend)
 2. [Frontend]()
