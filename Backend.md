@@ -1,6 +1,6 @@
 # Quick Overview into the backend
 
-The backend of this app is mainly based in two main frameworks:
+The backend of this app is mainly based in two frameworks:
 - Flask ([see more](https://flask.palletsprojects.com/es/stable/))
 - SQLAlquemy ([see more](https://docs.sqlalchemy.org/en/20/genindex.html))
 
@@ -53,7 +53,29 @@ flask --app `app-name` run
 ```bash
 python3 app.py
 ```
+See [Command Line Interface](https://flask.palletsprojects.com/en/stable/cli/) for more details.
 
 After watching this, lets see what is going on in this proyect.
 
 ## Flask in this proyect
+
+In this proyect, if you navigate throught the backend directory, you will see an `app.py` file. As you may guess, this file contains the rules to start the backend app. So, lets take a look inside it.
+
+```python
+from main import create_app
+import os
+
+app = create_app()
+
+app.app_context().push()
+
+from main import db
+
+if __name__ == '__main__':
+    db.create_all()
+    app.run(debug=True,port=os.getenv('PORT'))
+```
+
+As you can see, even though it look's very similar, there are some unfamiliar syntax. Lets look deeper to see whats going on.
+
+First as you can see, we import `create_app()` method from module `main` and the `os` lib. Then we call `create_app()` method. Lets look whats inside of this method:
