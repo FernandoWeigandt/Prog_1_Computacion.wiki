@@ -76,6 +76,85 @@ if __name__ == '__main__':
     app.run(debug=True,port=os.getenv('PORT'))
 ```
 
-As you can see, even though it look's very similar, there are some unfamiliar syntax. Lets look deeper to see whats going on.
+As you can see, even though it looks very similar, there is some unfamiliar syntax. Lets look deeper to see what's going on.
 
-First as you can see, we import `create_app()` method from module `main` and the `os` lib. Then we call `create_app()` method. Lets look whats inside of this method:
+First as you can see, we import `create_app()` method from module `main` (as it's stored in `__init__.py` file, when `main` module is called, the imports and elements are initialized) and the `os` lib. Then we call `create_app()` method. Lets look whats inside of this method:
+
+Well to see the method is better to take a look into the entire `__init__.py` file stored in the main module.
+
+```python
+from flask import Flask
+from dotenv import load_dotenv
+from flask_restful import Api
+from flask_sqlalchemy import SQLAlchemy
+from flask_migrate import Migrate
+from flask_jwt_extended import JWTManager
+from flask_mail import Mail
+import os
+
+api = Api()
+db = SQLAlchemy()
+migrate = Migrate()
+jwt = JWTManager()
+mailsender = Mail()
+
+def create_app():
+    app=Flask(__name__)
+    load_dotenv()
+
+    if not os.path.exists(os.getenv("DATABASE_PATH")+os.getenv("DATABASE_NAME")):
+        os.mknod(os.getenv("DATABASE_PATH")+os.getenv("DATABASE_NAME"))
+
+    app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+    app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:////'+os.getenv('DATABASE_PATH')+os.getenv('DATABASE_NAME')
+    db.init_app(app)
+    migrate.init_app(app,db)
+
+    import main.resources as resources
+
+    #User
+    api.add_resource(resources.UsersResources, '/users')
+    api.add_resource(resources.UserResources, '/user/<id>')
+    #Book
+    api.add_resource(resources.BooksResources, '/books')
+    api.add_resource(resources.BookResources, '/book/<id>')
+    #Rent
+    api.add_resource(resources.RentsResources, '/rents')
+    api.add_resource(resources.RentResources, '/rent/<id>')
+    #Notifications
+    api.add_resource(resources.NotificationsResources, '/notifications')
+    api.add_resource(resources.NotificationResources, '/notification/<id>')
+    #Comments
+    api.add_resource(resources.CommentsResources, '/comments')
+    api.add_resource(resources.CommentResources, '/comment/<id>')
+    #Authors
+    api.add_resource(resources.AuthorsResources, '/authors')
+    api.add_resource(resources.AuthorResources, '/author/<id>')
+    #BookCopy
+    api.add_resource(resources.BookCopiesResources, '/copies')
+    api.add_resource(resources.BookCopyResources, '/copy/<id>')
+
+    api.init_app(app)
+
+    app.config['JWT_SECRET_KEY'] = os.getenv('JWT_SECRET_KEY')
+    app.config['JWT_ACCESS_TOKEN_EXPIRES'] = int(os.getenv('JWT_ACCESS_TOKEN_EXPIRES'))
+    jwt.init_app(app)
+
+    from main.auth import routes
+    app.register_blueprint(routes.auth)
+    
+    app.config['MAIL_HOSTNAME'] = os.getenv('MAIL_HOSTNAME')
+    app.config['MAIL_SERVER'] = os.getenv('MAIL_SERVER')
+    app.config['MAIL_PORT'] = os.getenv('MAIL_PORT')
+    app.config['MAIL_USE_TLS'] = os.getenv('MAIL_USE_TLS')
+    app.config['MAIL_USERNAME'] = os.getenv('MAIL_USERNAME')
+    app.config['MAIL_PASSWORD'] = os.getenv('MAIL_PASSWORD')
+    app.config['FLASKY_MAIL_SENDER'] = os.getenv('FLASKY_MAIL_SENDER')
+    mailsender.init_app(app)
+
+    return app
+```
+
+Yea, now is clear, isn't it? Well, out of jokes, lets look what's going on. The first lines are mostly imports, but first we will focus in the line 1.
+
+The first line of the file import Flask, and that's what we were suposed to do when creating a flask app. So in this file, we are creating a flask app. If we jump right into line 16 , where the `create_app` method is declared
